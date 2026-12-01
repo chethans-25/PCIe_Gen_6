@@ -319,7 +319,7 @@ Last address    = Start + Size - 1
 
 ![Address calculation](address-calculation.png)
 
-> **Note:** the lecture and slide give the result as "0xAFFFFFFF". Doing the arithmetic gives **0xA9FFFFFF**, since 0xA9000000 + 0x01000000 = 0xAA000000. The slide's "AF FF FF FF" looks like a typo.
+
 
 ### Memory mapping of several devices
 
@@ -662,6 +662,8 @@ The endpoint is connected but cannot respond yet. Possible reasons: buffers are 
 | Gen 1 / Gen 2 | **100 ms** after the LTSSM reaches the Detect state |
 | Gen 3 and above | **100 ms** after link training completes |
 
+> LTSSM : Link Training and Status State Machine: It is the PCIe hardware state machine that brings a link up, trains it, and manages link operation and recovery.
+
 - The first **20 ms** after reset is shown on the slide as the time to reach Detect.
 - A device must complete initialization and process config requests within **1.0 second** of reset.
 - Retries with CRS are expected to finish within **1 second**. Beyond that, behavior is implementation specific, and the driver or software decides whether to keep retrying or give up.
@@ -722,6 +724,8 @@ The root complex host bridge has no primary bus (it faces the CPU), so only seco
 
 Enumeration is **depth first**: finish one whole branch before moving to the next.
 
+> Fix: Device connected to Bus1 should have B:1, 
+Root complex Sub should have been 13, afer evaluating the max number of bus.
 ![Enumeration process: bus numbers and depth-first order](enumeration_process_example.png)
 
 ![Enumeration sequence between root complex, switch and endpoint](enum_process_long_graph.png)
@@ -769,7 +773,6 @@ The CPU first reads bus 0, device 0, function 0 (the host bridge), which is alre
 
 The slide for D2 and D3 shows the same pattern: D2's subordinate stays at 255 until its whole subtree is done, then is lowered to 5.
 
-> The lecture's spoken bus numbers are inconsistent in places (for example "subnet to one", "base number"). These are the transcription of "subordinate bus number" and "bus number". The table above follows the drawn example.
 
 ---
 
@@ -807,3 +810,337 @@ Port B (secondary 5, subordinate 5) fails because 5 <= 4 is false.
 5. It continues **depth first**, and writes the final Subordinate numbers on the way back up.
 
 **Next:** how base addresses (BARs) and the memory base/limit registers are programmed during enumeration, so that the CPU can address each device.
+
+
+---
+
+## Address Space and Transaction Routing
+
+This lecture continues the enumeration process. During enumeration each function reports how much address space it needs through its BARs, and software then allocates that space from the system address map.
+
+### Memory and I/O Address Map
+
+Example topology: CPU, root complex, one switch, and two endpoints.
+
+- A **legacy endpoint** (PCI). Only a legacy endpoint can use **I/O space**. It requests non-prefetchable memory (MMIO NP) and I/O.
+- A **PCIe endpoint**. It requests prefetchable memory (MMIO P) and non-prefetchable memory (MMIO NP).
+
+The system address map is split into regions: DFU bootloader, application data, I/O region, free non-prefetchable region (below 2^32), memory regions, free prefetchable region (above 4 GB), and a soft-device region at the top (2^64). Each function's BARs are carved out of the free regions.
+
+![Memory and I/O space address maps](images/address_space_and_txn_routing/memory_and_IO_space_address_maps.png)
+
+### Prefetchable vs Non-Prefetchable (recap)
+
+- **Prefetchable:** safe to read ahead. A location can be read, the contents discarded, and the same content read again without problems.
+- **Non-prefetchable:** reads have side effects. Once read, the data may be lost and cannot be read again.
+- PCI transactions do not define a transfer size. A bridge has to guess the size on reads, so it benefits from knowing whether a range is prefetchable.
+- Type 1 headers have **separate base/limit registers** for prefetchable and non-prefetchable memory. Switches mostly use the prefetchable range.
+
+![Prefetchable and non-prefetchable memory in the Type 1 header](images/address_space_and_txn_routing/prefetchable_non_prefetchable_memory.png)
+
+---
+
+## BAR Programming Examples
+
+All BARs follow the same three steps from earlier: **write all 1s, read back to get the size, write the allocated start address**. The size comes from the lowest bit that reads back as 1. The low four bits of a memory BAR are flags:
+
+| Bit | Meaning |
+|---|---|
+| 0 | 0 = memory request, 1 = I/O request |
+| 2:1 | 00 = 32-bit decoding, 10 = 64-bit decoding |
+| 3 | 0 = non-prefetchable, 1 = prefetchable |
+
+### Example 1: 32-bit non-prefetchable memory BAR
+
+- Flags are `0000`, so this is 32-bit, non-prefetchable memory.
+- After writing all 1s, the lowest bit that stays 1 is **bit 24**. Size = 2^24 = 2^4 x 2^10 x 2^10 = 16,777,216 bytes = **16 MB**.
+- Software finds a free 16 MB region at `A900_0000h` and writes it back. The BAR reads `A900_0000h`.
+
+![32-bit non-prefetchable memory BAR setup](images/address_space_and_txn_routing/32_bit_NP_memory_BAR_setup.png)
+
+### Example 2: 64-bit prefetchable memory BAR
+
+A 32-bit BAR addresses only up to 4 GB. For larger regions a **64-bit BAR** uses **two consecutive BARs** (BAR0 holds the lower 32 bits, BAR1 the upper 32 bits).
+
+- BAR0 flags are `1100`: bit 3 = 1 (prefetchable), bits 2:1 = 10 (64-bit), bit 0 = 0 (memory).
+- After writing all 1s to both registers, the lowest bit that stays 1 is **bit 34** (bit 2 of the upper register). Size = 2^34 = 2^4 x 2^10 x 2^10 x 2^10 = 17,179,869,184 bytes = **16 GB**.
+- The start address must be aligned to 16 GB. Software writes the low dword to BAR0 and the upper dword to BAR1.
+
+![64-bit prefetchable memory BAR setup](images/address_space_and_txn_routing/34_bit_P_memory_BAR_setup.png)
+
+### Why 64-bit BARs
+
+- A 32-bit address reaches at most 4 GB.
+- Laptops and PCs usually have 8 to 16 GB of RAM. Servers often have 64 GB or more.
+- A GPU such as the H100 asks for **128 GB** for one BAR, which needs 64-bit addressing.
+- The maximum 64-bit address space is **8 exabytes** (as stated in the lecture).
+- A 32-bit BAR covers up to 4 GB. A 64-bit BAR needs two BAR registers.
+
+### Example 3: I/O BAR
+
+Only legacy endpoints use I/O BARs.
+
+- Bit 0 = 1 means an **I/O request**. The other low bits are reserved.
+- After writing all 1s, the lowest bit that stays 1 is **bit 16**. Size = 2^16 = 2^6 x 2^10 = 65,536 bytes = **64 KB**.
+- Software finds free I/O space and writes the start address back, as in the memory case.
+
+![I/O BAR setup](images/address_space_and_txn_routing/IO_BAR_setup.png)
+
+### Resizable BARs
+
+A problem appears when system DRAM and function memory together need more addressable space than the platform can give. The result can be less space for system memory, or function memory that is not allocated, or is allocated at a sub-optimal size.
+
+**Solution:** PCI-SIG added **resizable BARs**. New registers (in an extended capability structure) report several memory sizes that would work. Software reads that capability, chooses a size that fits, and continues. Only devices requesting large memory (such as GPUs) are likely to use it.
+
+![Resizable BARs motivation](images/address_space_and_txn_routing/resizable_BAR_motivation.png)
+
+### The H100 example
+
+![H100 BAR specification](images/address_space_and_txn_routing/configuration_space_device_specification_GPU_BAR_example.png)
+
+Using the endpoint as the H100 GPU:
+
+| BAR | Size | Slide address | Notes |
+|---|---|---|---|
+| BAR0 | 16 MB | `A900_0000h` to `A90F_FFFFh` | Non-prefetchable MMIO, 32-bit |
+| BAR1 | 128 GB | lower 32 bits `0000_0000h` | Non-prefetchable MMIO, 64-bit (uses BAR1 and BAR2) |
+| BAR2 | | upper 32 bits `2400_0000h` | Upper half of the BAR1 address |
+| BAR3 | 32 MB | `C900_0000h` to `C91F_FFFFh` | Prefetchable MMIO, 32-bit |
+
+BAR2 does not appear as a separate BAR because it holds the upper dword of BAR1. BAR3 value is `C900_0000h`, so it starts with C9 followed by zeros.
+
+> The slide writes the BAR1/BAR2 range as `2400_0000_0000_0000h` to `2400_1FFF_FFFF_FFFFh`. That span is far larger than 128 GB (128 GB is `20_0000_0000h`). I kept the lower/upper register values and did not copy that range. The lecture's own wording also calls BAR3 "prefetchable" and the slide labels BAR1 as non-prefetchable, so check against the slide if you need exact flags.
+
+![Example topology for base/limit setup](images/address_space_and_txn_routing/example_topology_for_Base_limit_setup.png)
+
+---
+
+## Base and Limit Registers in the Type 1 Header
+
+A bridge (switch or root port) has **base/limit registers** for I/O, non-prefetchable memory, and prefetchable memory. Software programs them so the bridge knows which addresses lie below it. The ranges have fixed granularity, set by the spec (PCI Express Bridge Spec 5.1.2.8):
+
+- The bridge assumes the **lower 20 bits of the memory base address are 0**.
+- The bridge assumes the **lower 20 bits of the memory limit address are `F_FFFFh`**.
+- So the range is aligned to a **1 MB boundary**, and the top of the range is one byte below a 1 MB boundary.
+
+### I/O base and limit
+
+- The register holds only address bits 15:12 (bits 7:4 of the register). The **lower 12 bits** are assumed to be 0 for the base and FFFh for the limit.
+- Low nibble of the register: 0h = 16-bit I/O addressing, 1h = 32-bit (read only).
+- Example: base `4000h`, limit `4FFFh`. **I/O range = 4000h to 4FFFh.**
+
+![I/O base and limit setup](images/address_space_and_txn_routing/example_IO_base_limit_setup_type_1.png)
+
+> The lecture says "the first 12 bits should be zero". It means the lower 12 address bits.
+
+### Non-prefetchable memory base and limit
+
+- The 16-bit register holds address bits 31:20 (register bits 15:4). Register bits 3:0 are read only and must be 0.
+- Example: register value `F90`. Base `F900_0000h`, limit `F90F_FFFFh`. **Non-prefetchable range = F900_0000h to F90F_FFFFh** (1 MB).
+- Only the 32-bit address space is available for non-prefetchable memory.
+
+![Non-prefetchable memory base and limit](images/address_space_and_txn_routing/example_non_prefetch_mem_base_limit_setup_type_1.png)
+
+### Prefetchable memory base and limit
+
+- The 16-bit register holds address bits 31:20 and its low nibble says **0h = 32-bit, 1h = 64-bit**. When it is 1h, the **Upper 32 Bits** registers (offsets 28h and 2Ch) carry address bits 63:32.
+- Example: register `F001` and upper 32 bits `0000_000Fh`.
+  - Base = `0000_000F_F000_0000h` (lower 20 bits assumed 0)
+  - Limit = `0000_000F_F00F_FFFFh` (lower 20 bits assumed F_FFFFh)
+
+![Prefetchable memory base setup](images/address_space_and_txn_routing/example_prefetch_mem_base_setup_type_1.png)
+
+![Prefetchable memory limit setup](images/address_space_and_txn_routing/example_prefetch_mem_limit_setup_type_1.png)
+
+![Prefetchable memory range in the address map](images/address_space_and_txn_routing/example_prefetch_mem_base_limit_setup_memory_range.png)
+
+> The slide labels this range 14.67 MB. Base to limit as written is 1 MB (`F000_0000h` to `F00F_FFFFh`). The lecture also describes it as "slightly above 4 GB". The addresses themselves are above 4 GB, but I would trust the register values over the size label.
+
+---
+
+## Allocating Memory Across the Topology
+
+Every endpoint and switch needs some address space. Software reads each BAR size, finds free space in the system map, and programs the BAR. The ranges must **nest**:
+
+- The **root complex downstream port** covers the full range available to the topology below it.
+- The **switch upstream port** claims the subset needed by everything below the switch.
+- Each **switch downstream port** claims a subset of the upstream port's range, and the downstream ports **must not overlap** each other.
+- Each **endpoint** BAR must fall inside the range of the port it connects to.
+- A range that is not used is set so that base > limit.
+
+![Example register setup, address map](images/address_space_and_txn_routing/example_register_setup.png)
+
+![Example register setup, switch upstream port ranges](images/address_space_and_txn_routing/example_register_setup_extended_image.png)
+
+### Example register values
+
+| Port or device | BARs | I/O range | Non-prefetchable range | Prefetchable range |
+|---|---|---|---|---|
+| Root complex downstream port | not used | `4000h` to `5FFFh` | `F900_0000h` to `F90F_FFFFh` | `2_3E00_0000h` to `2_440F_FFFFh` |
+| Switch upstream port (A) | BAR0-1: prefetchable, 1 KB, `2_3E00_0000h` to `2_3E00_03FFh` | `4000h` to `5FFFh` | `F900_0000h` to `F90F_FFFFh` | `2_3E00_0000h` to `2_440F_FFFFh` |
+| Switch downstream port (B) | not used | `4000h` to `4FFFh` | `F900_0000h` to `F90F_FFFFh` | `2_4000_0000h` to `2_43FF_FFFFh` |
+| Switch downstream port (C) | not used | `4000h` to `5FFFh` on this slide (`5000h` to `5FFFh` on the memory-map slide) | not used (base > limit) | `2_4400_0000h` to `2_440F_FFFFh` |
+| Endpoint 1 | BAR0: non-prefetchable 4 KB `F900_0000h` to `F900_0FFFh`; BAR1-2: prefetchable 64 MB `2_4000_0000h` to `2_43FF_FFFFh`; BAR3: I/O 256 bytes `4000h` to `40FFh`; BAR4-5 unused | | | |
+| Endpoint 2 | BAR0-1: prefetchable 4 KB `2_4400_0000h`; BAR2-4 unused; BAR5: I/O 4 bytes `5000h` to `5003h` | | | |
+
+Notes:
+
+- Only the **switch upstream port** has a BAR. Downstream ports need none.
+- The slide shows Endpoint 2's 4 KB BAR ending at `2_4400_1FFFh`. A 4 KB region starting at `2_4400_0000h` ends at `2_4400_0FFFh`.
+
+![Example register setup with BAR and range annotations](images/address_space_and_txn_routing/example_register_setup_with_addr.png)
+
+### How the ranges nest in the memory map
+
+- The switch upstream port takes a slice at the top and a slice at the bottom of the root complex range, plus part of the non-prefetchable and I/O ranges.
+- Each downstream port range sits inside the upstream port range, and the two downstream ports do not conflict.
+- Endpoint 1 uses addresses within Port B's range. Endpoint 2 uses addresses within Port C's range.
+- An endpoint cannot use addresses outside the range of the port it hangs from.
+
+![Memory map ranges across root complex, switch ports, and endpoints](images/address_space_and_txn_routing/example_IO_base_limit_setup_mem_region.png)
+
+Once all BARs and base/limit registers are programmed, **enumeration is complete**. The next question is how a packet finds its way to the right endpoint.
+
+---
+
+## Transaction Routing
+
+### Switch routing
+
+A switch has **ingress** and **egress** ports. A link carries three traffic types:
+
+- Physical layer **ordered sets**
+- **DLLPs** (data link layer packets)
+- **TLPs** (transaction layer packets)
+
+![Switch routing, ingress and egress ports](images/address_space_and_txn_routing/switch_routing.png)
+
+**Only TLPs are routed.** DLLPs and ordered sets are used to manage the local link, so they are **never forwarded to another link**. A switch passes a TLP from an ingress port to the right egress port according to its address or ID.
+
+![Link traffic routed through the fabric](images/address_space_and_txn_routing/link_traffic_routed_through_fabric.png)
+
+### Non-posted (split) transactions
+
+A non-posted request, such as a memory read, goes from the requester to the completer as a request TLP. The completer sends back a **completion TLP with data** along the reverse path. The switch only forwards both packets.
+
+![Non-posted (split) transaction routing](images/address_space_and_txn_routing/NP_split_transaction_routing.png)
+
+A TLP on the link is framed as: **STP** (start of TLP), **SEQ** (2-byte sequence number), **HDR** (3DW or 4DW header), **LCRC** (4 bytes), **END**. The receiver recognizes the STP symbol as the start of a TLP.
+
+### Four transaction types
+
+1. Memory
+2. I/O
+3. Configuration
+4. Message
+
+**Switches are not permitted to split a large packet into smaller ones.** A root complex that supports peer-to-peer traffic may split packets according to the packet format rules.
+
+![Four transaction types](images/address_space_and_txn_routing/four_transaction_types.png)
+
+### Three routing methods
+
+Every TLP is routed by one of: **address routing**, **ID routing**, or **implicit routing**.
+
+| Packet type | Routing method |
+|---|---|
+| MRd, MRdLk, MWr | Address |
+| IORd, IOWr | Address |
+| CfgRd0, CfgWr0, CfgRd1, CfgWr1 | ID |
+| Cpl, CplD, CplLk | ID |
+| Msg, MsgD | Implicit, address or ID |
+| FetchAdd, Swap, CAS (AtomicOps) | Address |
+
+![Three methods of packet routing](images/address_space_and_txn_routing/three_methods_of_packet_routing.png)
+
+---
+
+## Method 1: ID Routing
+
+Used by configuration requests and completions. The target is identified by **bus, device, function (BDF)**. The TLP header carries the bus number, device number and function number (plus the register number for configuration requests).
+
+**Config Type 0 request, 3DW header:** DW2 holds Bus Number, Device, Function, Ext Reg No. and Register No.
+
+![ID routing, 3DW configuration request](images/address_space_and_txn_routing/routing_method1_ID_routing_3DW.png)
+
+**4DW header:** the same fields in DW2, with DW3 holding the extra bytes (12 to 15).
+
+![ID routing, 4DW configuration request](images/address_space_and_txn_routing/routing_method1_ID_routing_4DW.png)
+
+### Switch check
+
+For each incoming ID-routed TLP the switch asks two questions, using the Type 1 header bus number registers:
+
+1. **Is the packet for me?** Does the target bus/device/function match this port?
+2. **Is the packet for someone beneath me?** Check the bus number range.
+
+The condition (bus number of the target):
+
+```
+Secondary Bus Number  <=  Target Bus Number  <=  Subordinate Bus Number
+```
+
+If it holds, the switch forwards the packet out of that downstream port.
+
+![ID routing, switch check with Type 1 header](images/address_space_and_txn_routing/routing_method_1_ID_routing_switch_check.png)
+
+> The lecture states this condition backwards ("secondary greater than, subordinate less than"). The slide shows `SBBN >= Bus Number && SCBN <= Bus Number`, which is the same as the range check above.
+
+### Example
+
+The topology uses buses 0 to 9 (same as the bus number table earlier in this section). The host bridge has Bus 0, Sub 9. Device 0 has Pri 0, Sec 1, Sub 4. Device 1 has Pri 0, Sec 5, Sub 9. A request for bus 3 or bus 4 goes through Device 0, then the switch. A request for bus 7 or bus 9 goes through Device 1, then the switch on bus 6.
+
+![ID routing example](images/address_space_and_txn_routing/routing_method1_ID_routing_example.png)
+
+---
+
+## Method 2: Address Routing
+
+Used by **memory, I/O, and AtomicOp** requests (and some messages). The TLP carries an address.
+
+- **32-bit address:** 3DW header, address in DW2 `[31:2]`. Reaches up to **4 GB**.
+- **64-bit address:** 4DW header. Reaches up to **8 exabytes** (as stated in the lecture).
+
+![Address routing, memory request header](images/address_space_and_txn_routing/routing_method2_address_routing.png)
+
+### Switch check
+
+For each address-routed TLP the switch checks:
+
+1. **Is the packet for me?** Does the address match one of the switch's own BARs?
+2. **Is it an I/O packet for someone beneath me?** Is the address within **I/O base/limit**?
+3. **Is it a memory packet for someone beneath me?** Is the address within **non-prefetchable base/limit** or **prefetchable base/limit**?
+
+![Address routing, switch check with Type 1 header](images/address_space_and_txn_routing/routing_method2_address_routing_switch_check.png)
+
+### Endpoint check
+
+At an endpoint, the TLP address must **match a BAR within the function** (Type 0 header, BAR0 to BAR5). If it matches, the endpoint accepts the packet.
+
+![Address routing, target endpoint check](images/address_space_and_txn_routing/routing_method2_address_routing_target_endpoint.png)
+
+---
+
+## Method 3: Implicit Routing
+
+Used by **messages**. The message TLP type field is `10rrr`b. The three `rrr` bits give the routing:
+
+| rrr | Routing |
+|---|---|
+| 000b | Implicit: route to **root complex** |
+| 001b | Route by **address** (uses the address fields) |
+| 010b | Route by **ID** (uses the requester ID field) |
+| 011b | Implicit: **broadcast from root complex** |
+| 100b | Implicit: **local, terminate at receiver** |
+| 101b | Implicit: **gather and route to root complex** |
+| other | Reserved |
+
+![Implicit routing, message type and routing bits](images/address_space_and_txn_routing/routing_method3_implicit_routing.png)
+
+In implicit routing a device decides from the routing code whether it is the intended recipient. Examples: the root complex accepts a message with routing code 000b, and endpoints accept a broadcast with code 011b. No address or ID lookup is needed.
+
+![Implicit routing in the topology](images/address_space_and_txn_routing/routing_method3_implicit_routing_topology.png)
+
+---
+
+**Next:** the transaction layer in more detail.
