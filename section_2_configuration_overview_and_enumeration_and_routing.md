@@ -13,7 +13,7 @@ The configuration space:
 
 Every **switch** and **endpoint** has its own configuration space. It is shown as a **C** box on each port in the figure.
 
-![PCIe configuration space in the topology](PCIe_Configuration_space.png)
+![PCIe configuration space in the topology](<images/section2/PCIe_Configuration_space.png>)
 
 There are two types of configuration header:
 
@@ -22,7 +22,7 @@ There are two types of configuration header:
 | **Type 1** | Switch (bridge) | Has bus number and address range registers for routing |
 | **Type 0** | Endpoint (non-bridge function) | Has up to 6 BARs |
 
-![Type 1 header in switches and Type 0 header in endpoints](PCIe_configuration_space_with_header_examples.png)
+![Type 1 header in switches and Type 0 header in endpoints](<images/section2/PCIe_configuration_space_with_header_examples.png>)
 
 The next lectures cover what each header contains, how it is programmed, and how it is used.
 
@@ -45,7 +45,7 @@ This is needed for the BAR discussion later.
 
 ## Type 0 Header (Endpoint)
 
-![Type 0 configuration header](configuration_space_type_0_header.png)
+![Type 0 configuration header](<images/section2/configuration_space_type_0_header.png>)
 
 | Offset | Fields |
 |---|---|
@@ -62,7 +62,7 @@ This is needed for the BAR discussion later.
 
 ## Type 1 Header (Switch / Bridge)
 
-![Type 1 configuration header](configuration_space_type_1_header.png)
+![Type 1 configuration header](<images/section2/configuration_space_type_1_header.png>)
 
 It is similar to Type 0, with these differences:
 
@@ -80,7 +80,7 @@ It is similar to Type 0, with these differences:
 
 ### Vendor ID and Device ID (offset 00h)
 
-![Vendor ID and device ID examples](configuration_space_device_specification.png)
+![Vendor ID and device ID examples](<images/section2/configuration_space_device_specification.png>)
 
 - **Vendor ID** identifies the company. It is **assigned by PCI-SIG**. After a company's chip is tested, PCI-SIG assigns the vendor ID.
 - **Device ID** identifies the specific device and is **assigned by the vendor** (any numbering scheme).
@@ -101,11 +101,11 @@ It is similar to Type 0, with these differences:
 
 A different NVIDIA device (for example another GPU series) has a different device ID but the same vendor ID.
 
-![Type 0 header device ID](type_0_header_device_ID.png)
+![Type 0 header device ID](<images/section2/type_0_header_device_ID.png>)
 
 ### Status Register (offset 04h, upper 16 bits)
 
-![Status register](type_0_header_status_register.png)
+![Status register](<images/section2/type_0_header_status_register.png>)
 
 Bits are described by what they report:
 
@@ -126,7 +126,7 @@ Bits are described by what they report:
 
 ### Command Register (offset 04h, lower 16 bits)
 
-![Command register](type_0_header_command_register.png)
+![Command register](<images/section2/type_0_header_command_register.png>)
 
 | Bit | Field | Meaning |
 |---|---|---|
@@ -143,7 +143,7 @@ The other bits (special cycle, memory write and invalidate, VGA palette snoop, s
 
 The base class code is in bits 23:16. It describes what kind of device this is, so software can decide how to treat it and allocate resources.
 
-![Base class code](type_0_header_class_code.png)
+![Base class code](<images/section2/type_0_header_class_code.png>)
 
 | Base class | Device type |
 |---|---|
@@ -174,17 +174,17 @@ Examples:
 - **02h, Network controller:** a network or USB/Ethernet card.
 - **03h, Display controller:** a GPU.
 
-![Class code 0Dh (wireless) and 01h (mass storage)](type_0_header_base_class_code_example_1.png)
+![Class code 0Dh (wireless) and 01h (mass storage)](<images/section2/type_0_header_base_class_code_example_1.png>)
 
-![Class code 01h (mass storage)](type_0_header_base_class_code_example_2.png)
+![Class code 01h (mass storage)](<images/section2/type_0_header_base_class_code_example_2.png>)
 
-![Class code 02h (network) and 03h (display)](type_0_header_base_class_code_example_3.png)
+![Class code 02h (network) and 03h (display)](<images/section2/type_0_header_base_class_code_example_3.png>)
 
 The **Revision ID** is also provided for each device.
 
 ### Header Type (offset 0Ch)
 
-![Header type](type_0_header_header_type.png)
+![Header type](<images/section2/type_0_header_header_type.png>)
 
 - Identifies whether the function is a **bridge** or **non-bridge**:
   - `0000000b` = non-bridge function (**Type 0**, endpoints)
@@ -197,7 +197,7 @@ The **Revision ID** is also provided for each device.
 
 A Type 0 header has **six BARs (BAR0 to BAR5)**. Each BAR carries:
 
-![Base address register fields](type_0_header_base_address.png)
+![Base address register fields](<images/section2/type_0_header_base_address.png>)
 
 | Bits | Field | Values |
 |---|---|---|
@@ -207,13 +207,13 @@ A Type 0 header has **six BARs (BAR0 to BAR5)**. Each BAR carries:
 
 ### Expansion ROM Base Address (offset 30h)
 
-![Expansion ROM base address register](type_0_header_expansion_ROM_base_address_register.png)
+![Expansion ROM base address register](<images/section2/type_0_header_expansion_ROM_base_address_register.png>)
 
 Used when the device needs more space. It has an **Expansion ROM Enable** bit (bit 0), **Validation Status** and **Validation Details**.
 
 ### Capabilities Pointer (offset 34h)
 
-![Capabilities pointer](type_0_header_capabilities_pointer.png)
+![Capabilities pointer](<images/section2/type_0_header_capabilities_pointer.png>)
 
 PCI has many optional features, such as error handling, power management and interrupt handling. They cannot all fit in the one header, so they are kept in a **linked list of capabilities**.
 
@@ -253,9 +253,9 @@ Physical and virtual function differences are ignored here. This is far more mem
 
 A server typically has two processors and many memory modules that can be combined into terabytes. Each GPU can access a large amount of memory through these.
 
-![Server memory modules](memory_modules_photo_image.png)
+![Server memory modules](<images/section2/memory_modules_photo_image.png>)
 
-![Multiple endpoints (GPUs) in a server](multiple_endpoints_example.png)
+![Multiple endpoints (GPUs) in a server](<images/section2/multiple_endpoints_example.png>)
 
 ### Why BAR2 is skipped
 
@@ -276,7 +276,7 @@ The size of a BAR is a power of two. The **lowest bit position** that can be set
 | 30 | 1 GB |
 | 31 | 2 GB |
 
-![Size requirement table](<type_0_header_understand_the size_requirement.png>)
+![Size requirement table](<images/section2/type_0_header_understand_the size_requirement.png>)
 
 For BAR0 of the H100, 16 MB means bit 24 is the lowest settable bit.
 
@@ -286,7 +286,7 @@ For BAR0 of the H100, 16 MB means bit 24 is the lowest settable bit.
 2. **Read it back.** The bits that cannot be changed read as 0, so the lowest bit that reads 1 shows the size. The low flag bits (3:0) are masked out.
 3. Compute the size: `size = (~bar_value) + 1` after masking.
 
-![BAR size calculation by writing all 1s](BAR_calculation_example.png)
+![BAR size calculation by writing all 1s](<images/section2/BAR_calculation_example.png>)
 
 Bit 24 = 2^24 = 2^4 x 2^10 x 2^10 = 16,777,216 bytes = **16 MB**.
 
@@ -294,17 +294,17 @@ Bit 24 = 2^24 = 2^4 x 2^10 x 2^10 = 16,777,216 bytes = **16 MB**.
 
 The software scans the memory map to find a **free region** large enough. In the example it finds free space starting at **0xA9000000** and allocates **16 MB** for BAR0 of the GPU.
 
-![Memory allocation](memory_allocation.png)
+![Memory allocation](<images/section2/memory_allocation.png>)
 
 ### Step 3: Write the start address back to the BAR
 
 The start address is written back to the BAR, with zeros in the lower bits.
 
-![Writing the start address back](write_the_system_memory_start_address_allocated.png)
+![Writing the start address back](<images/section2/write_the_system_memory_start_address_allocated.png>)
 
 BAR0 becomes `0xA9000000`. Only the upper bits (A9 for a 16 MB BAR) matter, and the lower bits remain 0 because they are fixed by the size.
 
-![Address map of the PCI-based system](address_map_of_PCI-based_system.png)
+![Address map of the PCI-based system](<images/section2/address_map_of_PCI-based_system.png>)
 
 ### Address calculation
 
@@ -317,7 +317,7 @@ Last address    = Start + Size - 1
                 = 0xA9FFFFFF
 ```
 
-![Address calculation](address-calculation.png)
+![Address calculation](<images/section2/address-calculation.png>)
 
 
 
@@ -329,7 +329,7 @@ Different devices get different BARs, all mapped into the address space:
 - **NIC:** BAR0 = Tx/Rx buffers
 - **NVMe SSD:** BAR0 = control registers
 
-![Memory mapping of GPU, NIC and NVMe SSD](memory_mapping.png)
+![Memory mapping of GPU, NIC and NVMe SSD](<images/section2/memory_mapping.png>)
 
 ---
 
@@ -345,7 +345,7 @@ These are used for routing and are covered in the routing lectures.
 
 ### Secondary Status Register
 
-![Secondary status register](type_1_header_secondary_status_register.png)
+![Secondary status register](<images/section2/type_1_header_secondary_status_register.png>)
 
 Same idea as the status register, but it reports the status of the **secondary (downstream) side**. Bits are set to 1 on a parity error, target abort, master abort, signaled system error or detected parity error.
 
@@ -363,7 +363,7 @@ The base is the start address and the limit is the end address.
 
 ### Bridge Control Register
 
-![Bridge control register](type_1_header_bridge_control_register.png)
+![Bridge control register](<images/section2/type_1_header_bridge_control_register.png>)
 
 Fields include **Parity Error Response**, **SERR# Enable**, **ISA Enable**, **VGA Enable**, **VGA 16-bit Decode** and **Secondary Bus Reset**. Setting **Secondary Bus Reset** resets the bus below the bridge.
 
@@ -373,7 +373,7 @@ Capabilities pointer and expansion ROM base address work the same as in Type 0.
 
 ## Overall Configuration Space
 
-![Configuration space layout](configuration_space_PCIe_capabilities_space.png)
+![Configuration space layout](<images/section2/configuration_space_PCIe_capabilities_space.png>)
 
 | Region | Size | Offset |
 |---|---|---|
@@ -402,7 +402,7 @@ CPUs can access **memory space** and **I/O space** directly. **Configuration spa
 | **CAM** (legacy) | Configuration Access Mechanism | **I/O addresses** (indirect) |
 | **ECAM** | Enhanced Configuration Access Mechanism | **Memory addresses** (indirect) |
 
-![Configuration access mechanisms](configuration_mechanisms_intro.png)
+![Configuration access mechanisms](<images/section2/configuration_mechanisms_intro.png>)
 
 ### CAM: Configuration Access Mechanism (legacy)
 
@@ -411,7 +411,7 @@ The processor reads and writes I/O addresses `0xCF8` and `0xCFC`. The host bridg
 - **`0xCF8`: Configuration Address Port** (address register). Occupies I/O addresses CF8h to CFBh.
 - **`0xCFC`: Configuration Data Port** (data register). Occupies I/O addresses CFCh to CFFh.
 
-![CAM (legacy) address and data ports](<Configuration_Acess_Mechanism(Legacy).png>)
+![CAM (legacy) address and data ports](<images/section2/Configuration_Acess_Mechanism(Legacy).png>)
 
 **Writing to CF8** with the target's location:
 
@@ -458,7 +458,7 @@ To find the offset of a register, check the specification. The slide lists, for 
 | 3Ch | Interrupt Line |
 | 3Dh | Interrupt Pin |
 
-![Type 0/1 common configuration space registers and the CF8 address register](CAM_Legacy_config_space.png)
+![Type 0/1 common configuration space registers and the CF8 address register](<images/section2/CAM_Legacy_config_space.png>)
 
 ### The CAM bottleneck
 
@@ -467,7 +467,7 @@ Consider two CPUs in the system. Each has its own CF8 and CFC.
 - A CPU writes CF8 to start a config read. CFC has no data yet, so the CPU **polls** until the data arrives.
 - If another thread or CPU writes to CF8 in the meantime, the address changes and the two accesses **conflict**.
 
-![CAM with two CPUs and the shared CF8/CFC registers](CAM_Legacy_topology.png)
+![CAM with two CPUs and the shared CF8/CFC registers](<images/section2/CAM_Legacy_topology.png>)
 
 PCIe added the **Enhanced Configuration Access Mechanism (ECAM)** to avoid this.
 
@@ -480,7 +480,7 @@ Configuration space is **mapped into system memory**. Each function (each switch
 
 So the CPU accesses a memory address, and that is indirectly converted into a configuration request. The **root complex (host bridge)** does this conversion. Each function is identified by its bus, device and function number, and every function gets its own address, so accesses to different functions do not collide.
 
-![Enhanced Configuration Access Mechanism](Enhanced_Configuration_Access_Mechanism.png)
+![Enhanced Configuration Access Mechanism](<images/section2/Enhanced_Configuration_Access_Mechanism.png>)
 
 From the slide:
 
@@ -496,7 +496,7 @@ From the slide:
 
 This is a one-lane (x1) connector. The slide shows the **A side** and the **B side**.
 
-![PCIe x1 connector pinout, A side and B side](PCIe_x1_pinout.png)
+![PCIe x1 connector pinout, A side and B side](<images/section2/PCIe_x1_pinout.png>)
 
 **A side**
 
@@ -538,7 +538,7 @@ Takeaways:
 
 The topology contains a **root complex** (also called the **host / PCI bridge**). Inside it are **virtual bridges** that connect to **switches**, and the switches connect to **endpoints**.
 
-![Topology with primary, secondary and subordinate bus numbers](typical_topology.png)
+![Topology with primary, secondary and subordinate bus numbers](<images/section2/typical_topology.png>)
 
 Every bridge (root complex port or switch port) has three bus number registers in its Type 1 header:
 
@@ -577,7 +577,7 @@ It determines:
 
 Software knows in advance that there is a **host / PCI bridge**, and that **bus 0 is on the secondary side of that bridge**. The rest of the topology is still undiscovered and unnumbered.
 
-![What is enumeration](what_is_enumeration.png)
+![What is enumeration](<images/section2/what_is_enumeration.png>)
 
 **Next:** the enumeration process step by step, including how bus numbers are assigned.
 
@@ -597,7 +597,7 @@ Enumeration reads the **header type** to tell bridges from endpoints:
 - **Type 1 header**: bridges (switch ports, root ports).
 - **Type 0 header**: endpoints.
 
-![Enumeration process overview](enumeration_process.png)
+![Enumeration process overview](<images/section2/enumeration_process.png>)
 
 Three situations have to be handled:
 
@@ -611,9 +611,9 @@ Three situations have to be handled:
 
 The CPU does a configuration read to a target. A config read is started by writing the target's location to **CF8** (the configuration address register), which is converted to a config read and sent downstream. The result appears in **CFC**.
 
-![Discovering a function](discovering_a_function.png)
+![Discovering a function](<images/section2/discovering_a_function.png>)
 
-![CF8 register layout](<Configuration_Acess_Mechanism(Legacy).png>)
+![CF8 register layout](<images/section2/Configuration_Acess_Mechanism(Legacy).png>)
 
 **Address limits** (from the CF8 field widths):
 
@@ -641,7 +641,7 @@ If the CPU sends a config read to a port with no device connected:
 - The root complex returns **all 1s** to the CPU (for Vendor ID this reads as `FFFFh`).
 - All 1s means no device is connected at that location.
 
-![Device not present](device_not_present.png)
+![Device not present](<images/section2/device_not_present.png>)
 
 ---
 
@@ -653,7 +653,7 @@ The endpoint is connected but cannot respond yet. Possible reasons: buffers are 
 - The root complex **retries the config read**.
 - This repeats until a **successful completion** arrives.
 
-![Device not ready](device_not_ready.png)
+![Device not ready](<images/section2/device_not_ready.png>)
 
 **Timing:**
 
@@ -668,7 +668,7 @@ The endpoint is connected but cannot respond yet. Possible reasons: buffers are 
 - A device must complete initialization and process config requests within **1.0 second** of reset.
 - Retries with CRS are expected to finish within **1 second**. Beyond that, behavior is implementation specific, and the driver or software decides whether to keep retrying or give up.
 
-![Configuration retry status timeline](configuration_retry_status.png)
+![Configuration retry status timeline](<images/section2/configuration_retry_status.png>)
 
 ---
 
@@ -681,7 +681,7 @@ Config requests are **non-posted**, so a completion is expected.
 | **Posted** | Memory write, messages (no completion expected) |
 | **Non-posted** | Config read/write, I/O write, AtomicOp, read request (completion expected) |
 
-![Config read and write transaction trace](transaction_examples_for_config_read_and_config_write.png)
+![Config read and write transaction trace](<images/section2/transaction_examples_for_config_read_and_config_write.png>)
 
 **Trace walkthrough** (type 0, so the target is an endpoint):
 
@@ -726,9 +726,9 @@ Enumeration is **depth first**: finish one whole branch before moving to the nex
 
 > Fix: Device connected to Bus1 should have B:1, 
 Root complex Sub should have been 13, afer evaluating the max number of bus.
-![Enumeration process: bus numbers and depth-first order](enumeration_process_example.png)
+![Enumeration process: bus numbers and depth-first order](<images/section2/enumeration_process_example.png>)
 
-![Enumeration sequence between root complex, switch and endpoint](enum_process_long_graph.png)
+![Enumeration sequence between root complex, switch and endpoint](<images/section2/enum_process_long_graph.png>)
 
 At each bridge:
 
@@ -743,7 +743,7 @@ The bus, device and function numbers of every function are kept by the software 
 
 The root complex bridges (D1 to D5) have **hard-coded device numbers**, which the CPU knows by default.
 
-![Enumeration process step by step (sequence diagram)](enum_process_long_graph.png)
+![Enumeration process step by step (sequence diagram)](<images/section2/enum_process_long_graph.png>)
 
 ### Worked example
 
@@ -769,7 +769,7 @@ The CPU first reads bus 0, device 0, function 0 (the host bridge), which is alre
 - The multi-function endpoint on bus 4 appears as `B:4 D:0 F:0` and `B:4 D:0 F:1`. Header type bit 23 (multi-function) tells software to also check the other function numbers.
 - Final result: the root's **Subordinate = 13**, the highest bus found anywhere in the hierarchy.
 
-![PCIe enumeration, full topology (Visio)](PCIe_enumberation_visio.png)
+![PCIe enumeration, full topology (Visio)](<images/section2/PCIe_enumberation_visio.png>)
 
 The slide for D2 and D3 shows the same pattern: D2's subordinate stays at 255 until its whole subtree is done, then is lowered to 5.
 
@@ -797,7 +797,7 @@ If both hold, the request goes **downstream through this bridge**. If the target
 
 Port B (secondary 5, subordinate 5) fails because 5 <= 4 is false.
 
-![Enumeration encoding and decoding rule: SCBN <= bus number <= SBBN](enumeration_encoding.png)
+![Enumeration encoding and decoding rule: SCBN <= bus number <= SBBN](<images/section2/enumeration_encoding.png>)
 
 ---
 

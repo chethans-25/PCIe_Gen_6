@@ -26,11 +26,11 @@ Device A and Device B are connected through TX and RX lanes. The link can be any
 - A **link** is the connection between two devices. It is made of one or more lanes.
 - Data is **serialized** before it is sent and **deserialized** on the receiving side, because PCIe is a serial protocol.
 
-![One lane: a transmitter and receiver pair in each direction](Lane.png)
+![One lane: a transmitter and receiver pair in each direction](<images/section1/Lane.png>)
 
 *One lane = one TX/RX pair in each direction (dual simplex).*
 
-![Two lane example showing PCS and PMA blocks](two_lanes_example.png)
+![Two lane example showing PCS and PMA blocks](<images/section1/two_lanes_example.png>)
 
 *A 2-lane example. Each lane has its own serializer/deserializer (PMA) and encoder/decoder (PCS).*
 
@@ -54,7 +54,7 @@ Device A and Device B are connected through TX and RX lanes. The link can be any
 - **Gen 3 to Gen 5 (128b/130b):** every 128 bits of data get 2 extra bits, giving 130 bits.
 - **Gen 6 (FLIT mode):** data moves in FLITs. For now, treat it as **242 useful bytes out of every 256 bytes**. FLITs are covered later in the course.
 
-![PCIe throughput table and bandwidth formula](pcie_throughput.png)
+![PCIe throughput table and bandwidth formula](<images/section1/pcie_throughput.png>)
 
 ### Bandwidth formula
 
@@ -90,7 +90,7 @@ Total Aggregate Bandwidth = (Bandwidth x Overhead x Number of Lanes) / Bits per 
 
 ## PCIe Topology
 
-![PCIe topology](topology.png)
+![PCIe topology](<images/section1/topology.png>)
 
 ### Components
 
@@ -129,7 +129,7 @@ Total Aggregate Bandwidth = (Bandwidth x Overhead x Number of Lanes) / Bits per 
 
 ## Upstream vs Downstream
 
-![Upstream vs downstream](upstream_vs_downstream.png)
+![Upstream vs downstream](<images/section1/upstream_vs_downstream.png>)
 
 - The device closer to the **Root Complex** (top) is the **upstream** device. The device or endpoint below it is the **downstream** device.
 - Port naming depends on the direction the port faces:
@@ -159,7 +159,7 @@ Benefits of the layered approach:
 - **Reuse**
 - **Understandability**
 
-![Layered architecture](layered_architecture.png)
+![Layered architecture](<images/section1/layered_architecture.png>)
 
 ### How the layers communicate
 
@@ -170,20 +170,20 @@ Benefits of the layered approach:
 - **Transmit side:** the analog PHY drives the signal onto the link.
 - **Receive side:** the analog PHY on the other end receives the signal. The logical PHY converts it as required, and it moves up through the data link layer and transaction layer to the software layer.
 
-![PCI Express layers on two connected devices](pcie_express_layers.png)
+![PCI Express layers on two connected devices](<images/section1/pcie_express_layers.png>)
 
 ### Layers in PCIe devices
 
 - Every device, whether an endpoint, a switch or the root complex, implements three layers: **transaction layer, data link layer and physical layer**.
 - When a packet goes from one device to another, it passes through **all of these layers** at each end. In a switch, the switch core sits between the layer stacks of the ports.
 
-![Layers in PCIe devices](layers_in_pcie_devices.png)
+![Layers in PCIe devices](<images/section1/layers_in_pcie_devices.png>)
 
 ---
 
 ## Software Layer
 
-![Software view](software_view.png)
+![Software view](<images/section1/software_view.png>)
 
 The software layer is responsible for:
 
@@ -196,7 +196,7 @@ The software layer is responsible for:
 
 ## Transaction Layer
 
-![Transaction layer](transaction_layer.png)
+![Transaction layer](<images/section1/transaction_layer.png>)
 
 The transaction layer handles:
 
@@ -212,7 +212,7 @@ The transaction layer handles:
 
 Gen 6 in Flit Mode (FM, 1b/1b encoding) has the same four layers as earlier generations.
 
-![PCIe 6.0 architecture in Flit Mode](pcie_gen6_Flit_Mode_architecture.png)
+![PCIe 6.0 architecture in Flit Mode](<images/section1/pcie_gen6_Flit_Mode_architecture.png>)
 
 ### Transmit flow
 
@@ -254,7 +254,7 @@ The transaction layer provides:
 - The **producer-consumer model** and the **ordering rules**.
 - **Quality of Service** and **flow control** mechanisms (covered from the next lecture).
 
-![Transaction layer](transaction_layer.png)
+![Transaction layer](<images/section1/transaction_layer.png>)
 
 ### TLP in Gen 6 (Flit Mode)
 
@@ -268,7 +268,7 @@ In Gen 6 Flit Mode the software layer hands data to the transaction layer, which
 
 On the transmit side the TLPs go through buffers (VCs). On the receive side they are received into buffers, decoded back into header base, OHC, data payload and TLP trailer, and passed to the software layer. Flits are covered in later lectures.
 
-![PCIe 6.0 architecture in Flit Mode](pcie_gen6_Flit_Mode_architecture.png)
+![PCIe 6.0 architecture in Flit Mode](<images/section1/pcie_gen6_Flit_Mode_architecture.png>)
 
 The TLP format and the TLP assembly/disassembly shown below apply to all encodings: 1b/1b (Gen 6 Flit Mode), 8b/10b and 128b/130b.
 
@@ -278,7 +278,7 @@ The TLP format and the TLP assembly/disassembly shown below apply to all encodin
 - Example: an endpoint sends a request to a switch, the switch forwards it to the root complex, the root complex accepts it and sends a completion to the switch, and the switch routes the completion back to the endpoint.
 - The **link protocol** (data link layer) works hop by hop between neighbouring devices. The **end-to-end transaction protocol** works between requester and completer.
 
-![End-to-end transaction protocol vs link protocol](request_and_completion_packet.png)
+![End-to-end transaction protocol vs link protocol](<images/section1/request_and_completion_packet.png>)
 
 ---
 
@@ -287,7 +287,7 @@ The TLP format and the TLP assembly/disassembly shown below apply to all encodin
 - Backward compatibility with PCI is kept by using the same **memory, I/O and configuration** address spaces.
 - PCIe adds one new transaction type: **Messages**.
 
-![Transaction types](transaction_layer_transaction_types.png)
+![Transaction types](<images/section1/transaction_layer_transaction_types.png>)
 
 | Transaction type | Posted / Non-posted | Completion needed? |
 |---|---|---|
@@ -324,7 +324,7 @@ The TLP format and the TLP assembly/disassembly shown below apply to all encodin
 
 ### Address spaces and basic usage
 
-![Transaction types for different address spaces](transaction_types_for_different_address_types.png)
+![Transaction types for different address spaces](<images/section1/transaction_types_for_different_address_types.png>)
 
 | Address space | Transaction types | Basic usage |
 |---|---|---|
@@ -337,7 +337,7 @@ The TLP format and the TLP assembly/disassembly shown below apply to all encodin
 
 ## TLP Assembly and Disassembly
 
-![TLP assembly and disassembly](<TLP_assemby_and _disassembly.png>)
+![TLP assembly and disassembly](<images/section1/TLP_assembly_and_disassembly.png>)
 
 **Transmit side (Device A):**
 
@@ -352,7 +352,7 @@ The TLP format and the TLP assembly/disassembly shown below apply to all encodin
 
 ## TLP Core Structure
 
-![TLP core structure](TLP_core_structure.png)
+![TLP core structure](<images/section1/TLP_core_structure.png>)
 
 A TLP consists of a **header**, an optional **data payload** and an optional **ECRC**.
 
@@ -371,7 +371,7 @@ A TLP consists of a **header**, an optional **data payload** and an optional **E
 
 A **DW (double word)** is 4 bytes (byte 0 to byte 3). Each header field, such as Fmt, Type and TC (traffic class), is a set of bits within these bytes. For example, a specific Fmt/Type combination identifies a memory read. Each field is covered in detail in later lectures.
 
-![TLP header formats](TLP_Header_Format.png)
+![TLP header formats](<images/section1/TLP_Header_Format.png>)
 
 ### Memory request
 
@@ -379,25 +379,25 @@ A **DW (double word)** is 4 bytes (byte 0 to byte 3). Each header field, such as
 - **4DW header:** carries a **64-bit** address (the extra DW holds Address[63:32]).
 - Choose 3DW for 32-bit memory addressing and 4DW for 64-bit memory addressing.
 
-![Memory request headers](memory_request.png)
+![Memory request headers](<images/section1/memory_request.png>)
 
 ### I/O request
 
 A **3DW** header with a 32-bit address.
 
-![I/O request header](I_O_Request.png)
+![I/O request header](<images/section1/I_O_Request.png>)
 
 ### Configuration request
 
 A **3DW** header. DW2 carries the target **Bus number, Device, Function, Extended register number and Register number**.
 
-![Configuration request header](configuration_Request.png)
+![Configuration request header](<images/section1/configuration_Request.png>)
 
 ### Message request
 
 A **4DW** header. The example shown is the vendor-defined message header, with a Message Code, Vendor ID and a target BDF if ID routing is used.
 
-![Message request header](Message_Request.png)
+![Message request header](<images/section1/Message_Request.png>)
 
 Other headers include the **Completion TLP** header, which is shown in the header format figure above.
 
@@ -409,7 +409,7 @@ All examples use the same topology. The root complex connects to Switch A and Sw
 
 ### Memory Read (non-posted)
 
-![Memory read example](eg_memory_read_non_posted.png)
+![Memory read example](<images/section1/eg_memory_read_non_posted.png>)
 
 1. The **endpoint** (requester) sends **MRd** to Switch B.
 2. Switch B routes it to Switch A, and Switch A routes it to the root complex.
@@ -418,7 +418,7 @@ All examples use the same topology. The root complex connects to Switch A and Sw
 
 ### Memory Write (posted)
 
-![Memory write example](eg_memory_write_posted.png)
+![Memory write example](<images/section1/eg_memory_write_posted.png>)
 
 1. The **root complex** (requester) sends **MWr** to Switch A.
 2. Switch A routes it to Switch B, and Switch B routes it to the endpoint.
@@ -426,7 +426,7 @@ All examples use the same topology. The root complex connects to Switch A and Sw
 
 ### I/O Write (non-posted)
 
-![I/O write example](eg_I_O_write.png)
+![I/O write example](<images/section1/eg_I_O_write.png>)
 
 1. The **root complex** sends **IOWr** through Switch A and Switch B to the endpoint.
 2. The **endpoint** performs the write.
@@ -435,7 +435,7 @@ All examples use the same topology. The root complex connects to Switch A and Sw
 
 ### Configuration Write (non-posted)
 
-![Configuration write example](eg_config_write_non_posted.png)
+![Configuration write example](<images/section1/eg_config_write_non_posted.png>)
 
 1. The **root complex** sends **CfgWr** through Switch A and Switch B to the target endpoint.
 2. The **endpoint** performs the configuration write.
@@ -458,7 +458,7 @@ All examples use the same topology. The root complex connects to Switch A and Sw
 - **Arbitration** (VC arbitration and port arbitration)
 - Support for **isochronous** and **asynchronous** (ordinary) traffic
 
-![Quality of Service: channels, mux, demux and receive buffers](QoS.png)
+![Quality of Service: channels, mux, demux and receive buffers](<images/section1/QoS.png>)
 
 *Packets from several channels are multiplexed onto the link. The receiver demultiplexes them into per-channel receive buffers and returns credits to the transmitter.*
 
@@ -470,7 +470,7 @@ All examples use the same topology. The root complex connects to Switch A and Sw
 - The TC is a **3-bit field** in the TLP header (values 0 to 7). For a memory request it sits in DW0 of the header.
 - The sender sets this field, and the traffic is processed according to it.
 
-![TC field in the memory request header](QoS_handwritten.png)
+![TC field in the memory request header](<images/section1/QoS_handwritten.png>)
 
 ### Virtual Channel (VC)
 
@@ -480,13 +480,13 @@ All examples use the same topology. The root complex connects to Switch A and Sw
 - At least **one VC (VC0)** must exist. Mapping TC0 to VC0 is the minimum configuration.
 - On the transmit side, the arbitration logic chooses which VC's packet goes onto the link next.
 
-![Virtual channel VC0 to VC7 mapping and arbitration](<virtual_channel_mapping_and arbitration.png>)
+![Virtual channel VC0 to VC7 mapping and arbitration](<images/section1/virtual_channel_mapping_and arbitration.png>)
 
 ### QoS example
 
 Packets with higher priority get serviced faster. In this example, packets in **VC1 are transmitted at 3 times the rate of VC0**: for every one VC0 packet, three VC1 packets are sent. This means VC1 has higher priority than VC0.
 
-![QoS example with VC1 at higher priority than VC0](QoS_example_VC1_higher_priority.png)
+![QoS example with VC1 at higher priority than VC0](<images/section1/QoS_example_VC1_higher_priority.png>)
 
 ### VC arbitration and port arbitration in a switch
 
@@ -496,13 +496,13 @@ A switch has many buffers (queues), each with its own priority.
 2. **Port arbitration:** when packets from different ingress ports go to the same egress port, the **port arbiter** decides which port wins.
 3. **VC arbitration:** the winners compete by VC priority for the egress port (Port 3 in the figure).
 
-![VC arbitration and port arbitration in a switch](VC_arbitration_and_port_arbitration.png)
+![VC arbitration and port arbitration in a switch](<images/section1/VC_arbitration_and_port_arbitration.png>)
 
 ### Prioritized traffic example
 
 Two endpoints send traffic at the same time. One sends ordinary traffic. The other sends **isochronous traffic**, for example from a USB device. The isochronous traffic gets the highest traffic class, so it is processed ahead of the ordinary traffic along its path to system memory.
 
-![Prioritized traffic example](prioritized_traffic_example.png)
+![Prioritized traffic example](<images/section1/prioritized_traffic_example.png>)
 
 ### TC vs VC summary
 
@@ -535,7 +535,7 @@ How it works:
 3. If enough buffer space is available, the transmitter sends the TLP. If not, it **waits** and does not start the transaction.
 4. As the receiver frees up buffer space, it **periodically sends Flow Control Update DLLPs** to return credits.
 
-![Flow control example](flow_control_example.png)
+![Flow control example](<images/section1/flow_control_example.png>)
 
 **Next lecture:** PCIe 6.0 overview.
 
@@ -550,7 +550,7 @@ In PCIe 6.0 Flit Mode, all packets are sent as **flits**.
 
 A **flit** (flow control unit) is a fixed-size packet of **256 bytes**. It is new with PCIe 6.0.
 
-![What is a flit](flit.png)
+![What is a flit](<images/section1/flit.png>)
 
 | Part | Size | Meaning |
 |---|---|---|
@@ -560,7 +560,7 @@ A **flit** (flow control unit) is a fixed-size packet of **256 bytes**. It is ne
 | ECC | 6 bytes | Error Correction Code (FEC info) |
 | **Total** | **256 bytes** | |
 
-![Flit information](flit_info.png)
+![Flit information](<images/section1/flit_info.png>)
 
 Key points:
 
@@ -573,7 +573,7 @@ Key points:
 
 ### Flit assembly and disassembly
 
-![Flit assembly and disassembly](flit_assenbly_disassembly.png)
+![Flit assembly and disassembly](<images/section1/flit_assenbly_disassembly.png>)
 
 **Transmit side (Device A):**
 
@@ -586,7 +586,7 @@ Key points:
 
 ### Flit across a x16 link
 
-![Flit represented across a x16 link](flit_represented_across_x16_lanes.png)
+![Flit represented across a x16 link](<images/section1/flit_represented_across_x16_lanes.png>)
 
 On a x16 link, the 256 bytes are striped across the 16 lanes in order, 16 bytes per row:
 
@@ -601,7 +601,7 @@ On a x16 link, the 256 bytes are striped across the 16 lanes in order, 16 bytes 
 
 This is one of the important changes made by PCI-SIG. Compare the non-flit mode (NFM, Gen 5 and earlier) TLP with the flit mode (FM) TLP.
 
-![TLP structure in PCIe 6.0 flit mode](TLP_structure_PCIe_6_FM.png)
+![TLP structure in PCIe 6.0 flit mode](<images/section1/TLP_structure_PCIe_6_FM.png>)
 
 | Non-flit mode (NFM) | Flit mode (FM) |
 |---|---|
@@ -622,7 +622,7 @@ This is one of the important changes made by PCI-SIG. Compare the non-flit mode 
 
 A 4DW memory request header is compared in NFM and FM below. The key in the figure shows what is new, unchanged or modified.
 
-![New flit TLP structure example](new_flit_TLP_structure_example.png)
+![New flit TLP structure example](<images/section1/new_flit_TLP_structure_example.png>)
 
 Major changes from non-flit mode to flit mode:
 
@@ -645,7 +645,7 @@ The data link layer sits next to (below) the transaction layer. It provides:
 - **Data integrity** methods
 - **Link state protocol**
 
-![Data link layer](data_link_layer.png)
+![Data link layer](<images/section1/data_link_layer.png>)
 
 ### DLLP packet format (non-flit mode)
 
@@ -661,7 +661,7 @@ Data Link Layer Packets (DLLPs) are the packets generated by the data link layer
 
 Each DLLP has a **DLLP type** field, type-specific fields (for example sequence number, credits or link feature support bits) and a **16-bit CRC**. In the figure, green fields are the data link layer header and blue fields are the physical layer header (SDP and END framing).
 
-![DLL packet formats](DLL_packet_format.png)
+![DLL packet formats](<images/section1/DLL_packet_format.png>)
 
 ---
 
@@ -669,9 +669,9 @@ Each DLLP has a **DLLP type** field, type-specific fields (for example sequence 
 
 In Gen 6 Flit Mode, only flits are sent. The data link layer works as follows:
 
-![Data link layer in the Gen 6 architecture](pcie_gen6_Flit_Mode_architecture.png)
+![Data link layer in the Gen 6 architecture](<images/section1/pcie_gen6_Flit_Mode_architecture.png>)
 
-![Data link layer detail (transmit replay buffer, mux and demux)](DLL_Flit_Mode.png)
+![Data link layer detail (transmit replay buffer, mux and demux)](<images/section1/DLL_Flit_Mode.png>)
 
 - The data link layer **inserts the DLP portion** (6 bytes) of the flit.
 - The **TLP portion** (236 bytes) of the flit is put into the **Tx retry buffer** (transmit replay buffer) **before** the flit is sent across the link.
@@ -679,7 +679,7 @@ In Gen 6 Flit Mode, only flits are sent. The data link layer works as follows:
 - The data link layer also inserts **Nop flits**. These are needed when the transaction layer has nothing to fill into the TLP portion.
 - The **DLP portion is not held** in the Rx or Tx buffers.
 
-![Data link layer (Flit Mode) key points and diagram](DLL_FM_info.png)
+![Data link layer (Flit Mode) key points and diagram](<images/section1/DLL_FM_info.png>)
 
 ### DLLP format in Flit Mode
 
@@ -693,7 +693,7 @@ In Gen 6 Flit Mode, only flits are sent. The data link layer works as follows:
   - **Sequence Number (Seq#)**
 - **Not all DLLP types from earlier generations are valid** as DLLP payload in Flit Mode. For example, **Ack and Nak DLLPs are not supported** in the DLLP payload.
 
-![DLL packet format in Flit Mode](DLL_packet_format_FM.png)
+![DLL packet format in Flit Mode](<images/section1/DLL_packet_format_FM.png>)
 
 Each DLLP field is covered separately in the data link layer section later in the course.
 
@@ -710,7 +710,7 @@ Each device (Device A and Device B) has a software layer, transaction layer, dat
 
 The physical layer **sends and receives ordered sets**. Ordered sets help determine whether the **link is up and ready** for communication or not available. Only when the link is up can TLPs and DLLPs from the transaction and data link layers be sent and received. Before that, the ordered sets must be exchanged.
 
-![Ordered set origin and destination](ordered_set_origin_and_destination.png)
+![Ordered set origin and destination](<images/section1/ordered_set_origin_and_destination.png>)
 
 *Ordered sets originate in the physical layer of one device and terminate in the physical layer of the other. They do not go up to the data link layer.*
 
@@ -718,7 +718,7 @@ The physical layer **sends and receives ordered sets**. Ordered sets help determ
 
 The data from the transaction layer or software layer gets a **sequence number and LCRC** in the data link layer. When it reaches the physical layer, the physical layer adds the **STP** (start) and **END** framing identifiers. The packet is then transmitted once the link is up. The receiver checks the data. If it is as expected, it removes STP and END and passes the packet up to the data link layer, transaction layer and software layer.
 
-![TLP assembly and disassembly](TLP_assembly_and_disassembly.png)
+![TLP assembly and disassembly](<images/section1/TLP_assembly_and_disassembly.png>)
 
 ---
 
@@ -728,7 +728,7 @@ Before looking at transmission, we need to understand a link.
 
 **Analogy:** a link is like a **road** between two points. If the link road is still under construction, you cannot travel from one point to the other. Once it is fully built, you can go and come back.
 
-![Link analogy with a road](LINK_analogy_with_road.png)
+![Link analogy with a road](<images/section1/LINK_analogy_with_road.png>)
 
 - The link must be **fully established** before communication starts (**link up**). Otherwise it is **link down**.
 
@@ -743,9 +743,9 @@ One lane = **1 TX + 1 RX**.
 | x4 | 4 | 4 |
 | x16 | 16 | 16 |
 
-![Lane analogy with roads: x1 and x2](LANE_analogy_with_roads_1.png)
+![Lane analogy with roads: x1 and x2](<images/section1/LANE_analogy_with_roads_1.png>)
 
-![Lane analogy with roads: x4 and x16](LANE_analogy_with_roads_2.png)
+![Lane analogy with roads: x4 and x16](<images/section1/LANE_analogy_with_roads_2.png>)
 
 ### Lanes and link in the topology
 
@@ -755,19 +755,19 @@ A switch is connected to a PCIe card through a link made of one or more lanes.
 - A x2 link has two lanes.
 - The link is established **only once, and only if all lanes are ready**. Like a road, you can go and come back only when the whole road is built. The same holds for x4, x8, x16 and so on.
 
-![Lanes and link topology](PHY_layer_Lane_topology.png)
+![Lanes and link topology](<images/section1/PHY_layer_Lane_topology.png>)
 
 ## Flits and Lanes
 
 **Analogy:** a **flit is a truck**. Many cars (data) are packed into one truck and sent together. In Gen 6 each truck is **256 bytes**, and only flits are allowed on the lanes.
 
-![Flit analogy with a truck on a road](FLITS_analogy_with_Truck_on_Road.png)
+![Flit analogy with a truck on a road](<images/section1/FLITS_analogy_with_Truck_on_Road.png>)
 
 ---
 
 ## Physical Layer Architecture
 
-![Physical layer](Physical_layer.png)
+![Physical layer](<images/section1/Physical_layer.png>)
 
 The physical layer has two parts:
 
@@ -803,6 +803,6 @@ The MAC connects to the PCS and PMA through the **PHY/MAC interface, called PIPE
 - The encoded data, for example 10-bit data, must be **serialized** and sent over the TX/RX lane. The SerDes in the PMA does this. On receive, it deserializes.
 - The differential **Tx +/-** and **Rx +/-** signals leave from here.
 
-![Physical layer: MAC, PCS and PMA in more detail](phy_layer_deeper.png)
+![Physical layer: MAC, PCS and PMA in more detail](<images/section1/phy_layer_deeper.png>)
 
 **Next:** the physical layer in more depth.
